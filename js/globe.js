@@ -167,8 +167,9 @@
 
     /* ---------- Marcadores ---------- */
     const markers = {};
-    const ringGeo = new THREE.RingGeometry(0.022, 0.03, 40);
-    const coreGeo = new THREE.SphereGeometry(0.013, 16, 16);
+    // tamaños pensados para ver Argentina de cerca
+    const ringGeo = new THREE.RingGeometry(0.009, 0.0125, 40);
+    const coreGeo = new THREE.SphereGeometry(0.0055, 16, 16);
     const Z = new THREE.Vector3(0, 0, 1);
     const Y = new THREE.Vector3(0, 1, 0);
 
@@ -184,9 +185,9 @@
       spin.add(g);
 
       // haz de luz vertical
-      const h = isOrigin ? 0.16 : 0.1;
+      const h = isOrigin ? 0.07 : 0.045;
       const beam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.0025, 0.0025, h, 8, 1, true),
+        new THREE.CylinderGeometry(0.0012, 0.0012, h, 8, 1, true),
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false })
       );
       beam.position.copy(n.clone().multiplyScalar(1 + h / 2));
@@ -205,7 +206,7 @@
     destinos.forEach((d, idx) => {
       const end = latLonToVec(THREE, d.lat, d.lon, 1.003);
       const dist = start.distanceTo(end);
-      const lift = 1 + Math.max(0.12, dist * 0.42);
+      const lift = 1 + Math.max(0.02, dist * 0.4);
       const c1 = start.clone().lerp(end, 0.25).normalize().multiplyScalar(lift);
       const c2 = start.clone().lerp(end, 0.75).normalize().multiplyScalar(lift);
       const curve = new THREE.CubicBezierCurve3(start, c1, c2, end);
@@ -239,7 +240,7 @@
             gl_FragColor = vec4(col, a);
           }`,
       });
-      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, 0.0032, 6, false), mat);
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, 0.0018, 6, false), mat);
       spin.add(mesh);
       arcs[d.id] = mat;
     });
@@ -276,16 +277,28 @@
     scene.add(stars);
 
     /* ---------- Orientación / foco ---------- */
-    const DEFAULT_TILT = -0.32;
+    // El globo descansa mirando a Argentina. Se puede arrastrar,
+    // y al soltarlo vuelve solo a su lugar.
+    const HOME = { lat: -38, lon: -65 };
+    const h0 = latLonToVec(THREE, HOME.lat, HOME.lon);
+    const HOME_SPIN = -Math.atan2(h0.x, h0.z);
+    const HOME_TILT = HOME.lat * DEG;
+    let mode = 'home'; // 'home' | 'focus' | 'free'
+    let releasedAt = 0;
     let active = null;
     let hovered = null;
     let targetSpin = null;
     let dragging = false;
     let dragVel = 0;
-    let targetTilt = DEFAULT_TILT;
-    const o = latLonToVec(THREE, origen.lat, origen.lon);
-    spin.rotation.y = -Math.atan2(o.x, o.z) - 0.35;
-    tilt.rotation.x = DEFAULT_TILT;
+    let targetTilt = HOME_TILT;
+    spin.rotation.y = HOME_SPIN;
+    tilt.rotation.x = HOME_TILT;
+
+    function goHome() {
+      mode = 'home';
+      targetSpin = null;
+      targetTilt = HOME_TILT;
+    }
 
     function nearestAngle(current, target) {
       const TWO = Math.PI * 2;
@@ -303,6 +316,7 @@
       const m = markers[id];
       if (!m) return;
       active = id;
+      mode = 'focus';
       dragVel = 0;
       targetSpin = nearestAngle(spin.rotation.y, -Math.atan2(m.n.x, m.n.z));
       targetTilt = Math.max(-0.9, Math.min(0.9, m.lat * DEG));
@@ -311,8 +325,7 @@
 
     function unfocus() {
       active = null;
-      targetSpin = null;
-      targetTilt = DEFAULT_TILT;
+      goHome();
       updateArcs();
     }
 
@@ -326,6 +339,7 @@
     let tiltVel = 0;
     function dragStart() {
       dragging = true;
+      mode = 'free';
       dragVel = 0;
       tiltVel = 0;
       targetSpin = null;
@@ -342,6 +356,7 @@
     }
     function dragEnd() {
       dragging = false;
+      releasedAt = clock.elapsedTime;
     }
 
     /* ---------- Proyección de marcadores a pantalla ---------- */
@@ -406,19 +421,23 @@
       tilt.position.set(state.offsetX * halfW, (state.offsetY + state.shiftY) * halfH, 0);
 
       // rotación
-      if (dragging || (hovered && targetSpin === null)) {
+      if (dragging || (hovered && mode !== 'focus')) {
         // la mueve el usuario, o está apuntando a una ciudad: quieto
         dragVel = 0;
-      } else if (targetSpin === null) {
-        spin.rotation.y += dt * (reduce ? 0.02 : 0.07) + dragVel;
+      } else if (mode === 'free') {
+        // inercia al soltar y, después de un momento, vuelve a Argentina
+        spin.rotation.y += dragVel;
         dragVel *= 0.93;
-        // inercia vertical al soltar
         if (Math.abs(tiltVel) > 0.0001) {
           targetTilt = Math.max(-TILT_LIMIT, Math.min(TILT_LIMIT, targetTilt + tiltVel));
           tiltVel *= 0.9;
         }
+        if (t - releasedAt > 2.5) goHome();
       } else {
-        spin.rotation.y += (targetSpin - spin.rotation.y) * Math.min(1, dt * 2.6);
+        // en reposo se balancea apenas sobre Argentina
+        const sway = reduce ? 0 : Math.sin(t * 0.25) * 0.1;
+        const goal = mode === 'focus' ? targetSpin : nearestAngle(spin.rotation.y, HOME_SPIN + sway);
+        spin.rotation.y += (goal - spin.rotation.y) * Math.min(1, dt * (mode === 'focus' ? 2.6 : 1.4));
       }
       mouse.sx += (mouse.x - mouse.sx) * dt * 2;
       mouse.sy += (mouse.y - mouse.sy) * dt * 2;

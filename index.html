@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Guscorsi Viajes · Gustavo Corsini</title>
-  <meta name="description" content="Guscorsi Viajes — viajes grupales y a medida organizados por Gustavo Corsini. Conocé los destinos y consultá por WhatsApp." />
+  <title>Gustavo Corsini · Viajes de estudio para escuelas</title>
+  <meta name="description" content="Soy Gustavo Corsini y coordino viajes de estudio por Argentina para escuelas e instituciones educativas, desde San Francisco, Córdoba. Conocé los destinos y escribime por WhatsApp." />
   <meta name="theme-color" content="#060a1c" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23060a1c' stroke='%23ff8a3d' stroke-width='4'/><path d='M14 38 Q32 6 50 38' fill='none' stroke='%2345e3ff' stroke-width='4' stroke-linecap='round'/></svg>" />
 
@@ -45,25 +45,26 @@
   <header class="nav">
     <a href="#inicio" class="nav__logo">
       <span class="nav__logo-mark"></span>
-      <span class="nav__logo-text">GUSCORSI<small>viajes</small></span>
+      <span class="nav__logo-text">GUSCORSI<small>viajes de estudio</small></span>
     </a>
     <nav class="nav__links" aria-label="Principal">
       <a href="#recorrido">Recorrido</a>
       <a href="#destinos">Destinos</a>
-      <a href="#galeria">Galería 360°</a>
-      <a href="#como">Cómo viajamos</a>
+      <a href="#quien-soy">Quién soy</a>
+      <a href="#como">Cómo trabajo</a>
       <a href="#contacto">Contacto</a>
     </nav>
     <a class="btn btn--wa btn--sm nav__cta js-wa" href="#" target="_blank" rel="noopener">
       <svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg><span>Escribime</span>
     </a>
-    <button class="nav__burger" aria-label="Abrir menú"><span></span><span></span></button>
+    <button class="nav__burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
   </header>
-  <div class="mobile-menu" aria-hidden="true">
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true" inert>
     <a href="#recorrido">Recorrido</a>
     <a href="#destinos">Destinos</a>
-    <a href="#galeria">Galería 360°</a>
-    <a href="#como">Cómo viajamos</a>
+    <a href="#galeria">Galería</a>
+    <a href="#quien-soy">Quién soy</a>
+    <a href="#como">Cómo trabajo</a>
     <a href="#contacto">Contacto</a>
   </div>
 
@@ -71,27 +72,27 @@
     <!-- ============ HERO ============ -->
     <section class="hero" id="inicio">
       <div class="hero__content">
-        <p class="eyebrow hero__eyebrow"><span class="pulse-dot"></span> Viajes grupales y a medida · por Gustavo Corsini</p>
+        <p class="eyebrow hero__eyebrow"><span class="pulse-dot"></span> Viajes de estudio para escuelas · por Gustavo Corsini</p>
         <h1 class="hero__title">
-          <span class="line"><span class="split">El mundo</span></span>
-          <span class="line"><span class="split italic">te está</span></span>
-          <span class="line"><span class="split">esperando<em class="accent">.</em></span></span>
+          <span class="line"><span class="split">Viajar,</span></span>
+          <span class="line"><span class="split italic">aprender</span></span>
+          <span class="line"><span class="split">y disfrutar<em class="accent">.</em></span></span>
         </h1>
-        <p class="hero__lead">Elegí el destino, nosotros nos ocupamos del resto: traslados, hoteles, excursiones y un coordinador que te acompaña de principio a fin.</p>
+        <p class="hero__lead">Soy Gustavo Corsini y coordino viajes de estudio por Argentina para escuelas. Viajes para que los chicos aprendan, la pasen bien y vuelvan con recuerdos para toda la vida.</p>
         <div class="hero__ctas">
           <a href="#destinos" class="btn btn--primary" data-magnetic><span>Ver destinos</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
-          <a href="#" class="btn btn--ghost js-wa" target="_blank" rel="noopener" data-magnetic><svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg><span>Consultar por WhatsApp</span></a>
+          <a href="#" class="btn btn--ghost js-wa" target="_blank" rel="noopener" data-magnetic><svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg><span>Escribime por WhatsApp</span></a>
         </div>
       </div>
 
       <div class="hero__chips" aria-hidden="true">
-        <div class="chip chip--a" data-float><strong class="js-count-destinos">0</strong><span>destinos<br />para elegir</span></div>
-        <div class="chip chip--b" data-float><svg class="ico" viewBox="0 0 24 24"><path d="M2 16l20-6-20-6 4 6-4 6z" /></svg><span>Salidas<br /><b>2027 · 2028</b></span></div>
-        <div class="chip chip--c" data-float><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg><span>Coordinador<br /><b>en todo el viaje</b></span></div>
+        <div class="chip chip--a" data-float><strong class="js-count-destinos">0</strong><span>destinos<br />en Argentina</span></div>
+        <div class="chip chip--b" data-float><svg class="ico" viewBox="0 0 24 24"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z" /><path d="M12 6.5v13" /></svg><span>Pensados<br /><b>con los docentes</b></span></div>
+        <div class="chip chip--c" data-float><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg><span>Coordinación<br /><b>en persona</b></span></div>
       </div>
 
-      <a href="#recorrido" class="scroll-hint" aria-label="Bajar">
-        <span>Deslizá para despegar</span>
+      <a href="#recorrido" class="scroll-hint">
+        <span>Deslizá para recorrer el país</span>
         <span class="scroll-hint__line"></span>
       </a>
     </section>
@@ -106,9 +107,9 @@
       <div class="journey__stage js-journey-stage">
         <div class="journey__intro">
           <p class="eyebrow">01 — El recorrido</p>
-          <h2 class="h2 reveal-words">Desde nuestra ciudad, <em>a todo el mundo.</em></h2>
-          <p class="lead reveal">Cada línea del globo es un viaje que sale desde <span class="js-origen"></span>. Tocá una ciudad para conocerlo.</p>
-          <p class="journey__hint reveal"><span class="pulse-dot"></span> Tocá un punto · arrastrá para girar el globo</p>
+          <h2 class="h2 reveal-words">Desde San Francisco, <em>a todo el país.</em></h2>
+          <p class="lead reveal">Cada línea es un viaje de estudio que sale desde <span class="js-origen"></span>. Tocá un destino para conocerlo.</p>
+          <p class="journey__hint reveal"><span class="pulse-dot"></span> Tocá un punto · arrastrá para mover el globo</p>
         </div>
       </div>
 
@@ -139,10 +140,10 @@
       <div class="catalog__bg" aria-hidden="true"></div>
       <div class="section-head">
         <div>
-          <p class="eyebrow">02 — Catálogo</p>
-          <h2 class="h2 reveal-words">Elegí tu próxima <em>aventura.</em></h2>
+          <p class="eyebrow">02 — Destinos</p>
+          <h2 class="h2 reveal-words">Viajes para <em>aprender.</em></h2>
         </div>
-        <div class="filters js-filters" role="tablist" aria-label="Filtrar destinos"></div>
+        <div class="filters js-filters" role="group" aria-label="Filtrar destinos por región"></div>
       </div>
       <div class="cards js-cards"></div>
     </section>
@@ -151,43 +152,71 @@
     <section class="gallery" id="galeria">
       <div class="gallery__sticky">
         <div class="gallery__head">
-          <p class="eyebrow">03 — Galería 360°</p>
-          <h2 class="h2 reveal-words">Girá el mundo <em>con el scroll.</em></h2>
-          <p class="gallery__hint">Arrastrá o seguí bajando · tocá una postal para ver el viaje</p>
+          <p class="eyebrow">03 — Galería</p>
+          <h2 class="h2 reveal-words">Un país para <em>recorrer.</em></h2>
+          <p class="gallery__hint">Tocá una postal para ver el viaje</p>
         </div>
         <div class="ring-stage">
           <div class="ring js-ring"></div>
         </div>
+        <div class="ring-nav">
+          <button class="ring-nav__btn js-ring-prev" aria-label="Destino anterior"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
+          <span class="ring-nav__name js-ring-name"></span>
+          <button class="ring-nav__btn js-ring-next" aria-label="Destino siguiente"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+        </div>
       </div>
     </section>
 
-    <!-- ============ CÓMO VIAJAMOS ============ -->
+    <!-- ============ QUIÉN SOY ============
+         Texto de ejemplo: revisarlo con Gustavo y completarlo con su historia
+         (años coordinando viajes, escuelas con las que trabajó, alguna anécdota). -->
+    <section class="about" id="quien-soy">
+      <div class="about__photo js-about-photo">
+        <span class="about__initials" aria-hidden="true">GC</span>
+        <span class="about__badge"><span class="pulse-dot"></span> San Francisco, Córdoba</span>
+      </div>
+      <div class="about__text">
+        <p class="eyebrow">04 — Quién soy</p>
+        <h2 class="h2 reveal-words">Hola, soy <em>Gustavo.</em></h2>
+        <p class="lead reveal">Coordino viajes de estudio para escuelas e instituciones educativas por toda la Argentina. Creo que hay cosas que se aprenden mejor estando ahí: pararse frente a la Casa Histórica, ver una ballena de cerca o caminar entre los cerros de la Quebrada.</p>
+        <p class="lead reveal">Cada viaje lo armo con los docentes y hablo yo mismo con cada lugar que visitamos. Durante el viaje estoy con el grupo de principio a fin, y directivos, docentes y familias tienen siempre a quién llamar: a mí.</p>
+        <ul class="about__facts">
+          <li>Viajes de estudio por Argentina</li>
+          <li>Itinerarios a medida de cada curso</li>
+          <li>Contacto directo con cada lugar</li>
+          <li>Acompañamiento en persona</li>
+        </ul>
+        <p class="about__sign">Gustavo Corsini</p>
+      </div>
+    </section>
+
+    <!-- ============ CÓMO TRABAJO ============ -->
     <section class="how" id="como">
       <div class="section-head section-head--center">
-        <p class="eyebrow">04 — Cómo viajamos</p>
-        <h2 class="h2 reveal-words">Vos disfrutás, <em>nosotros organizamos.</em></h2>
+        <p class="eyebrow">05 — Cómo trabajo</p>
+        <h2 class="h2 reveal-words">Un viaje pensado <em>junto a la escuela.</em></h2>
       </div>
 
       <div class="features">
         <article class="feature" data-tilt>
-          <div class="feature__icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" /><circle cx="17" cy="9" r="2.4" /><path d="M3 20c.8-3.6 3.2-5.5 6-5.5s5.2 1.9 6 5.5M15 15c2.6 0 4.6 1.5 5.4 4.4" /></svg></div>
-          <h3>Grupos acompañados</h3>
-          <p>Viajás con un coordinador presente en todo momento: nada de quedarte solo resolviendo imprevistos.</p>
+          <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z" /><path d="M12 6.5v13" /></svg></div>
+          <h3>Con los contenidos del aula</h3>
+          <p>El itinerario se arma con los docentes, según lo que el curso está viendo: historia, geografía, ciencias naturales.</p>
         </article>
         <article class="feature" data-tilt>
-          <div class="feature__icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M8 14h3" /></svg></div>
-          <h3>Todo organizado</h3>
-          <p>Traslados, alojamiento, excursiones y horarios. Vos solo preparás la valija.</p>
+          <div class="feature__icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" /><circle cx="17" cy="9" r="2.4" /><path d="M3 20c.8-3.6 3.2-5.5 6-5.5s5.2 1.9 6 5.5M15 15c2.6 0 4.6 1.5 5.4 4.4" /></svg></div>
+          <h3>Acompañamiento en persona</h3>
+          <p>Viajo con el grupo y estoy presente en cada momento, de la salida a la vuelta.</p>
+        </article>
+        <article class="feature" data-tilt>
+          <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg></div>
+          <h3>Contacto directo con cada lugar</h3>
+          <p>Hablo yo mismo con museos, guías, alojamientos y transportes. Sin intermediarios.</p>
         </article>
         <article class="feature" data-tilt>
           <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 16.5 12 21 12 21z" /></svg></div>
           <h3>Trato personal</h3>
-          <p>Hablás directo con Gustavo, sin call centers. Cada consulta se responde con nombre y apellido.</p>
-        </article>
-        <article class="feature" data-tilt>
-          <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg></div>
-          <h3>Viajá tranquilo</h3>
-          <p>Itinerarios probados y asistencia antes, durante y después del viaje.</p>
+          <p>Directivos, docentes y familias hablan siempre conmigo, antes, durante y después del viaje.</p>
         </article>
       </div>
 
@@ -195,10 +224,10 @@
         <svg class="steps__path" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
           <path class="js-steps-path" d="M0 60 C 150 0, 250 120, 400 60 S 650 0, 750 60 S 900 120, 1000 60" />
         </svg>
-        <div class="step"><span class="step__n">1</span><h4>Elegí</h4><p>Mirá el catálogo y encontrá el viaje que te gusta.</p></div>
-        <div class="step"><span class="step__n">2</span><h4>Consultá</h4><p>Escribinos por WhatsApp: fechas, cupos y precios.</p></div>
-        <div class="step"><span class="step__n">3</span><h4>Reservá</h4><p>Asegurá tu lugar con una seña y listo.</p></div>
-        <div class="step"><span class="step__n">4</span><h4>Viajá</h4><p>Preparate para disfrutar. Del resto nos ocupamos.</p></div>
+        <div class="step"><span class="step__n">1</span><h3>Charlamos</h3><p>Me contás el curso, la cantidad de alumnos y qué quieren aprender.</p></div>
+        <div class="step"><span class="step__n">2</span><h3>Armamos el itinerario</h3><p>Preparo una propuesta a medida y la ajustamos con los docentes.</p></div>
+        <div class="step"><span class="step__n">3</span><h3>Coordino todo</h3><p>Confirmo cada lugar, horario y traslado directamente con ellos.</p></div>
+        <div class="step"><span class="step__n">4</span><h3>Viajamos</h3><p>Acompaño al grupo durante todo el viaje.</p></div>
       </div>
     </section>
 
@@ -206,9 +235,9 @@
     <section class="contact" id="contacto">
       <div class="contact__blobs" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="contact__inner">
-        <p class="eyebrow">05 — Contacto</p>
-        <h2 class="contact__title reveal-words">¿Armamos tu <em>próximo viaje?</em></h2>
-        <p class="lead reveal">Escribile a <strong>Gustavo Corsini</strong> por WhatsApp y recibí toda la info: fechas de salida, cupos, formas de pago y lo que necesites saber.</p>
+        <p class="eyebrow">06 — Contacto</p>
+        <h2 class="contact__title reveal-words">¿Planeamos el viaje de <em>tu escuela?</em></h2>
+        <p class="lead reveal">Si sos directivo, docente o parte de la comisión de padres, escribime por WhatsApp. Contame el curso, la cantidad de alumnos y qué contenidos quieren trabajar, y armamos juntos la propuesta.</p>
         <a href="#" class="btn btn--wa btn--xl js-wa" target="_blank" rel="noopener" data-magnetic>
           <svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg>
           <span>WhatsApp <b class="js-wa-num"></b></span>
@@ -218,9 +247,13 @@
   </main>
 
   <footer class="footer">
-    <div class="footer__brand">GUSCORSI <span>viajes</span></div>
-    <p>Gustavo Corsini · Organización de viajes</p>
-    <p class="footer__small">© <span class="js-year"></span> Guscorsi Viajes. Los destinos, fechas y servicios están sujetos a disponibilidad.</p>
+    <div class="footer__brand">GUSCORSI <span>viajes de estudio</span></div>
+    <p>Gustavo Corsini · Coordinación de viajes de estudio para escuelas · San Francisco, Córdoba</p>
+    <p class="footer__small">© <span class="js-year"></span> Gustavo Corsini. Los itinerarios son orientativos: cada viaje se arma a medida con la institución.</p>
+    <details class="footer__credits">
+      <summary>Créditos de las fotos</summary>
+      <ul class="js-credits"></ul>
+    </details>
   </footer>
 
   <!-- ============ WHATSAPP FLOTANTE ============ -->
@@ -244,17 +277,17 @@
         <p class="modal__resumen js-modal-resumen"></p>
         <div class="modal__cols">
           <div>
-            <h4>Incluye</h4>
-            <ul class="check-list js-modal-incluye"></ul>
+            <h4>Qué aprenden</h4>
+            <ul class="check-list js-modal-aprenden"></ul>
           </div>
           <div>
-            <h4>Momentos del viaje</h4>
-            <ol class="timeline js-modal-itin"></ol>
+            <h4>Recorrido</h4>
+            <ol class="timeline js-modal-recorrido"></ol>
           </div>
         </div>
         <div class="modal__footer">
-          <div class="modal__price"><small>Precio</small><strong class="js-modal-precio"></strong></div>
-          <a href="#" class="btn btn--wa js-modal-wa" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg><span>Consultar este viaje</span></a>
+          <div class="modal__price"><small>Ideal para</small><strong class="js-modal-nivel"></strong></div>
+          <a href="#" class="btn btn--wa js-modal-wa" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg><span>Consultar por este viaje</span></a>
         </div>
       </div>
     </div>

@@ -15,18 +15,40 @@
 
   /* ---------------- WhatsApp ---------------- */
   const waLink = (msg) => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
-  const MSG_GENERAL = `¡Hola Gustavo! Vi la web de ${C.marca} Viajes y quiero hacer una consulta.`;
+  const MSG_GENERAL = '¡Hola Gustavo! Vi tu web y quiero consultarte por un viaje de estudio para nuestra escuela.';
   const msgDestino = (d) =>
-    `¡Hola Gustavo! Vi en la web el viaje a *${d.nombre}* (${d.lugar}) y me gustaría recibir más información: fechas, cupos y precios. ¡Gracias!`;
+    `¡Hola Gustavo! Vi en tu web el viaje de estudio a *${d.nombre}* (${d.lugar}) y quiero consultarte para un grupo de nuestra escuela. ¡Gracias!`;
 
   $$('.js-wa').forEach((a) => (a.href = waLink(MSG_GENERAL)));
   $$('.js-wa-num').forEach((el) => (el.textContent = C.whatsappVisible));
   $$('.js-year').forEach((el) => (el.textContent = new Date().getFullYear()));
   $$('.js-origen').forEach((el) => (el.textContent = C.origen.nombre));
 
+  // Foto de Gustavo (si no hay, quedan las iniciales)
+  const photo = $('.js-about-photo');
+  if (photo && C.foto) {
+    const img = new Image();
+    img.src = C.foto;
+    img.alt = C.nombre;
+    img.loading = 'lazy';
+    photo.appendChild(img);
+    photo.classList.add('has-photo');
+  }
+
   /* ---------------- Helpers de render ---------------- */
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const duracion = (d) => `${d.dias} días / ${d.noches} noches`;
+
+  /* ---------------- Créditos de las fotos (licencias Creative Commons) ---------------- */
+  const creditsEl = $('.js-credits');
+  const conCredito = D.filter((d) => d.imagen && d.credito);
+  if (creditsEl && conCredito.length) {
+    creditsEl.innerHTML = conCredito
+      .map((d) => `<li>${esc(d.nombre)}: <a href="${esc(d.credito.url)}" target="_blank" rel="noopener">foto de ${esc(d.credito.autor)}</a>, ${esc(d.credito.licencia)}, vía Wikimedia Commons</li>`)
+      .join('');
+  } else if (creditsEl) {
+    creditsEl.closest('details').remove();
+  }
 
   /* ---------------- Marquee ---------------- */
   const track = $('.js-marquee');
@@ -77,7 +99,7 @@
     $('.js-city-place', cityCard).textContent = d.lugar;
     $('#cityCardTitle').textContent = d.nombre;
     $('.js-city-text', cityCard).textContent = d.resumen;
-    $('.js-city-meta', cityCard).innerHTML = [duracion(d), d.transporte, d.salida].map((t) => `<span class="pill">${esc(t)}</span>`).join('');
+    $('.js-city-meta', cityCard).innerHTML = [duracion(d), d.transporte, d.nivel].map((t) => `<span class="pill">${esc(t)}</span>`).join('');
     $('.js-city-open', cityCard).dataset.id = d.id;
     $('.js-city-wa', cityCard).href = waLink(msgDestino(d));
   }
@@ -240,11 +262,11 @@
       <div class="card__inner">
         <div class="card__art">${Posters.poster(d)}</div>
         <div class="card__shine"></div>
-        <div class="card__top"><span class="tag">${esc(d.categoria)}</span>${d.destacado ? '<span class="tag tag--hot">Destacado</span>' : ''}</div>
+        <div class="card__top"><span class="tag">${esc(d.categoria)}</span></div>
         <div class="card__content">
           <p class="card__place">${esc(d.lugar)}</p>
           <h3 class="card__title">${esc(d.nombre)}</h3>
-          <div class="card__meta"><span>${d.dias} días</span><span>${esc(d.transporte)}</span><span>${esc(d.salida)}</span></div>
+          <div class="card__meta"><span>${d.dias} días</span><span>${esc(d.transporte)}</span><span>${esc(d.nivel)}</span></div>
           <div class="card__cta">Ver el viaje ${ARROW}</div>
         </div>
       </div>
@@ -255,8 +277,8 @@
   const cats = ['Todos', ...new Set(D.map((d) => d.categoria))];
   const filtersEl = $('.js-filters');
   filtersEl.innerHTML =
-    '<span class="filter__pill"></span>' +
-    cats.map((c, i) => `<button class="filter${i === 0 ? ' is-active' : ''}" data-cat="${esc(c)}" role="tab">${esc(c)}</button>`).join('');
+    '<span class="filter__pill" aria-hidden="true"></span>' +
+    cats.map((c, i) => `<button class="filter${i === 0 ? ' is-active' : ''}" data-cat="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join('');
   const pill = $('.filter__pill', filtersEl);
   function movePill() {
     const a = $('.filter.is-active', filtersEl);
@@ -270,7 +292,10 @@
   filtersEl.addEventListener('click', (e) => {
     const b = e.target.closest('.filter');
     if (!b || b.classList.contains('is-active')) return;
-    $$('.filter', filtersEl).forEach((f) => f.classList.toggle('is-active', f === b));
+    $$('.filter', filtersEl).forEach((f) => {
+      f.classList.toggle('is-active', f === b);
+      f.setAttribute('aria-pressed', String(f === b));
+    });
     movePill();
     const cat = b.dataset.cat;
     const cards = $$('.card', cardsEl);
@@ -297,8 +322,9 @@
   const ringItems = $$('.ring__item', ring);
   const stage = $('.ring-stage');
   stage.insertAdjacentHTML('beforeend', '<div class="ring-floor"></div>');
-  const ringState = { scroll: 0, drag: 0, current: 0, radius: 400 };
+  const ringState = { idx: 0, current: 0, radius: 400 };
   const STEP_ANG = 360 / ringItems.length;
+  const ringName = $('.js-ring-name');
   function layoutRing() {
     const w = ring.offsetWidth;
     ringState.radius = Math.round(w / 2 / Math.tan(Math.PI / ringItems.length) + w * 0.28);
@@ -309,8 +335,8 @@
   layoutRing();
   window.addEventListener('resize', layoutRing);
   function renderRing() {
-    const target = ringState.scroll + ringState.drag;
-    ringState.current += (target - ringState.current) * 0.08;
+    const target = -ringState.idx * STEP_ANG;
+    ringState.current += (target - ringState.current) * 0.07;
     ring.style.transform = `translateZ(${-ringState.radius}px) rotateX(-6deg) rotateY(${ringState.current}deg)`;
     ringItems.forEach((el, i) => {
       const a = (((i * STEP_ANG + ringState.current) % 360) + 360) % 360;
@@ -318,24 +344,47 @@
       el.style.filter = `brightness(${0.35 + f * 0.75}) saturate(${0.6 + f * 0.5})`;
     });
   }
-  // arrastre
-  let dragging = false, dragStartX = 0, dragStartVal = 0, dragMoved = 0;
-  stage.addEventListener('pointerdown', (e) => {
-    dragging = true; dragMoved = 0;
-    dragStartX = e.clientX; dragStartVal = ringState.drag;
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - dragStartX;
-    dragMoved = Math.max(dragMoved, Math.abs(dx));
-    ringState.drag = dragStartVal + dx * 0.25;
-  });
-  window.addEventListener('pointerup', () => (dragging = false));
+  // Flechas + giro automático (una postal cada pocos segundos)
+  const AUTO_MS = 3500;
+  let ringVisible = false, ringPaused = false, ringTimer = null, ringRaf = null;
+  function showRingName() {
+    const n = ringItems.length;
+    const d = D[((ringState.idx % n) + n) % n];
+    if (ringName && d) ringName.textContent = d.nombre;
+  }
+  function goRing(step) {
+    ringState.idx += step;
+    showRingName();
+    restartAuto();
+  }
+  function restartAuto() {
+    clearInterval(ringTimer);
+    if (reduceMotion || !ringVisible) return;
+    ringTimer = setInterval(() => {
+      if (!ringPaused && !modal.classList.contains('is-open')) { ringState.idx += 1; showRingName(); }
+    }, AUTO_MS);
+  }
+  function ringLoop() {
+    renderRing();
+    ringRaf = ringVisible ? requestAnimationFrame(ringLoop) : null;
+  }
+  $('.js-ring-prev').addEventListener('click', () => goRing(-1));
+  $('.js-ring-next').addEventListener('click', () => goRing(1));
+  // en pausa mientras se apunta a una postal, para poder tocarla tranquilo
+  ring.addEventListener('pointerover', (e) => (ringPaused = !!e.target.closest('.ring__item')));
+  ring.addEventListener('pointerleave', () => (ringPaused = false));
   ring.addEventListener('click', (e) => {
-    if (dragMoved > 6) return;
     const it = e.target.closest('[data-open]');
     if (it) openModal(it.dataset.open);
   });
+  // solo anima mientras la galería está en pantalla
+  new IntersectionObserver(([entry]) => {
+    ringVisible = entry.isIntersecting;
+    if (ringVisible && !ringRaf) ringLoop();
+    restartAuto();
+  }).observe(stage);
+  showRingName();
+  renderRing();
 
   const globeReady = initGlobe();
 
@@ -350,11 +399,11 @@
     $('.js-modal-art', modal).innerHTML = Posters.poster(d);
     $('.js-modal-lugar', modal).textContent = d.lugar;
     $('#modalTitle').textContent = d.nombre;
-    $('.js-modal-meta', modal).innerHTML = [duracion(d), d.transporte, `Salida: ${d.salida}`, d.categoria].map((t) => `<span class="pill">${esc(t)}</span>`).join('');
+    $('.js-modal-meta', modal).innerHTML = [duracion(d), d.transporte, d.categoria].map((t) => `<span class="pill">${esc(t)}</span>`).join('');
     $('.js-modal-resumen', modal).textContent = d.resumen;
-    $('.js-modal-incluye', modal).innerHTML = d.incluye.map((t) => `<li>${esc(t)}</li>`).join('');
-    $('.js-modal-itin', modal).innerHTML = d.itinerario.map((t) => `<li>${esc(t)}</li>`).join('');
-    $('.js-modal-precio', modal).textContent = d.precio;
+    $('.js-modal-aprenden', modal).innerHTML = d.aprenden.map((t) => `<li>${esc(t)}</li>`).join('');
+    $('.js-modal-recorrido', modal).innerHTML = d.recorrido.map((t) => `<li>${esc(t)}</li>`).join('');
+    $('.js-modal-nivel', modal).textContent = d.nivel;
     $('.js-modal-wa', modal).href = waLink(msgDestino(d));
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
@@ -402,8 +451,17 @@
   });
 
   /* ---------------- Menú móvil ---------------- */
-  $('.nav__burger').addEventListener('click', () => document.body.classList.toggle('menu-open'));
-  $$('.mobile-menu a').forEach((a) => a.addEventListener('click', () => document.body.classList.remove('menu-open')));
+  const burger = $('.nav__burger');
+  const mobileMenu = $('.mobile-menu');
+  function setMenu(open) {
+    document.body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    mobileMenu.setAttribute('aria-hidden', String(!open));
+    mobileMenu.inert = !open;
+  }
+  burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  $$('.mobile-menu a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
 
   /* ---------------- Tilt 3D en tarjetas ---------------- */
   if (canHover) {
@@ -692,15 +750,20 @@
     movePill();
     gsap.from('.filters', { y: 30, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.filters', start: 'top 90%' } });
 
-    // Galería 360: el scroll gira el anillo
-    ScrollTrigger.create({
-      trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true,
-      onUpdate: (self) => (ringState.scroll = -self.progress * 400),
-    });
-    gsap.ticker.add(renderRing);
+    // Galería 360: entrada
     gsap.from('.ring-stage', {
       scale: 0.7, opacity: 0, y: 120, duration: 1.4, ease: 'expo.out',
       scrollTrigger: { trigger: '.gallery', start: 'top 60%' },
+    });
+
+    // Quién soy
+    gsap.from('.about__photo', {
+      y: 80, opacity: 0, rotate: -4, duration: 1.3, ease: 'expo.out',
+      scrollTrigger: { trigger: '.about', start: 'top 70%' },
+    });
+    gsap.from('.about__facts li', {
+      y: 20, opacity: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out',
+      scrollTrigger: { trigger: '.about__facts', start: 'top 90%' },
     });
 
     // Features y pasos
@@ -742,9 +805,10 @@
     if (globe) {
       const s = globe.state;
       gsap.to(s, {
-        offsetX: () => (isMobile() ? 0 : 0.32),
-        offsetY: () => (isMobile() ? -0.22 : 0),
-        scale: () => (isMobile() ? 1 : 1.25),
+        // se acerca hasta que Argentina ocupa buena parte de la pantalla
+        offsetX: () => (isMobile() ? 0 : 0.2),
+        offsetY: () => (isMobile() ? -0.15 : 0),
+        scale: () => (isMobile() ? 2.6 : 1.5),
         ease: 'none',
         scrollTrigger: { trigger: '#recorrido', start: 'top bottom', end: 'top top', scrub: 1, invalidateOnRefresh: true },
       });

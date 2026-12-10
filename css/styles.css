@@ -159,7 +159,8 @@ em { font-style: italic; }
 }
 .cursor__text { font-size: 12px; font-weight: 800; color: #1b0c02; opacity: 0; transition: opacity .2s; letter-spacing: .08em; text-transform: uppercase; }
 .cursor.is-hover .cursor__ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-color: var(--orange); }
-.cursor.is-view .cursor__ring { width: 84px; height: 84px; margin: -42px 0 0 -42px; background: var(--gold); border-color: var(--gold); }
+.cursor.is-view .cursor__ring { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: var(--gold); border-color: var(--gold); }
+.cursor.is-view .cursor__text { font-size: 10px; }
 .cursor.is-view .cursor__text { opacity: 1; }
 @media (hover: none), (pointer: coarse) { .cursor { display: none; } }
 
@@ -270,7 +271,7 @@ section { position: relative; }
   margin: 0 0 28px;
   font-variation-settings: 'opsz' 144;
 }
-.hero__title .line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.hero__title .line { display: block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.16em; }
 .hero__title .split { display: inline-block; }
 .hero__title .italic { font-style: italic; font-weight: 300; padding-left: .6em; }
 .hero__title .accent { color: var(--orange); font-style: normal; }
@@ -521,8 +522,28 @@ body.city-open .hotspot--origin .hotspot__name { opacity: 0; }
 .poster .layer { transition: transform .5s var(--ease); transform-box: fill-box; }
 
 /* ---------- galería 360 ---------- */
-.gallery { height: 320vh; background: var(--bg); }
-.gallery__sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 14vh; }
+.gallery { background: var(--bg); }
+.gallery__sticky { position: relative; height: 100vh; min-height: 680px; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 12vh; }
+.ring-nav {
+  position: absolute; left: 50%; bottom: 6vh; z-index: 3;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 18px;
+}
+.ring-nav__btn {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(6,10,28,.6); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.2); color: var(--ink);
+  cursor: pointer;
+  transition: background .3s, border-color .3s, transform .3s var(--ease);
+}
+.ring-nav__btn:hover { background: var(--orange); border-color: var(--orange); color: #1b0c02; transform: scale(1.06); }
+.ring-nav__btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.ring-nav__name { width: 320px; text-align: center; font-family: var(--serif); font-size: 20px; line-height: 1.2; }
+@media (max-width: 560px) {
+  .ring-nav { gap: 10px; bottom: 96px; } /* por encima del botón flotante de WhatsApp */
+  .ring-nav__name { width: 190px; font-size: 16px; }
+}
 .gallery__head { text-align: center; position: relative; z-index: 2; padding: 0 var(--pad); }
 .gallery__hint { color: var(--muted); font-size: 14px; margin-top: 16px; }
 .ring-stage {
@@ -530,11 +551,8 @@ body.city-open .hotspot--origin .hotspot__name { opacity: 0; }
   perspective: 1600px;
   perspective-origin: 50% 40%;
   display: grid; place-items: center;
-  padding-top: 22vh;
-  cursor: grab;
-  touch-action: pan-y;
+  padding-top: 14vh;
 }
-.ring-stage:active { cursor: grabbing; }
 .ring { position: relative; width: 240px; height: 320px; transform-style: preserve-3d; }
 .ring__item {
   position: absolute; inset: 0;
@@ -556,7 +574,56 @@ body.city-open .hotspot--origin .hotspot__name { opacity: 0; }
   filter: blur(10px);
 }
 
-/* ---------- cómo viajamos ---------- */
+/* ---------- quién soy ---------- */
+.about {
+  padding: 18vh var(--pad) 8vh;
+  background: var(--bg);
+  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(40px, 7vw, 110px); align-items: center;
+}
+.about__photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 28px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 80% 0%, rgba(255,193,94,.35), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, rgba(58,107,255,.35), transparent 60%),
+    linear-gradient(160deg, #16204d, #0a1130);
+  border: 1px solid var(--line);
+  box-shadow: 0 50px 100px -40px rgba(0,0,0,.9);
+  display: grid; place-items: center;
+}
+.about__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.about__photo.has-photo .about__initials { display: none; }
+.about__initials {
+  font-family: var(--serif); font-style: italic; font-weight: 300;
+  font-size: clamp(110px, 14vw, 200px); line-height: 1; letter-spacing: -0.04em;
+  color: rgba(255,255,255,.9);
+  text-shadow: 0 20px 60px rgba(0,0,0,.4);
+}
+.about__badge {
+  position: absolute; left: 18px; bottom: 18px; z-index: 1;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-radius: 999px;
+  background: rgba(6,10,28,.7); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.16);
+  font-size: 13px; font-weight: 700;
+}
+.about__text .lead { margin: 22px 0 0; }
+.about__facts { list-style: none; padding: 0; margin: 32px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.about__facts li {
+  font-size: 14px; font-weight: 700;
+  padding: 9px 16px; border-radius: 999px;
+  background: rgba(255,255,255,.06); border: 1px solid var(--line);
+}
+.about__sign {
+  margin: 36px 0 0;
+  font-family: var(--serif); font-style: italic; font-weight: 300;
+  font-size: clamp(30px, 3vw, 42px); color: var(--gold);
+}
+
+/* ---------- cómo trabajo ---------- */
 .how { padding: 18vh var(--pad); background: linear-gradient(180deg, var(--bg), var(--bg-2)); }
 .features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
 .feature {
@@ -596,7 +663,7 @@ body.city-open .hotspot--origin .hotspot__name { opacity: 0; }
   border: 1px solid var(--orange);
   box-shadow: 0 0 0 8px var(--bg-2), 0 0 40px rgba(255,138,61,.4);
 }
-.step h4 { font-family: var(--serif); font-weight: 500; font-size: 26px; margin: 0 0 8px; }
+.step h3 { font-family: var(--serif); font-weight: 500; font-size: 26px; line-height: 1.15; margin: 0 0 8px; }
 .step p { color: var(--muted); margin: 0 auto; max-width: 26ch; font-size: 15px; }
 
 /* ---------- contacto ---------- */
@@ -615,7 +682,11 @@ body.city-open .hotspot--origin .hotspot__name { opacity: 0; }
 .footer { position: relative; z-index: 1; padding: 60px var(--pad) 50px; background: #04060f; text-align: center; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
 .footer__brand { font-family: var(--serif); font-size: 26px; letter-spacing: .2em; color: var(--ink); margin-bottom: 8px; }
 .footer p { margin: 4px 0; }
-.footer__small { font-size: 12px; opacity: .7; margin-top: 16px !important; }
+.footer__small { font-size: 12px; margin-top: 16px !important; }
+.footer__credits { margin: 18px auto 0; max-width: 760px; font-size: 12px; }
+.footer__credits summary { cursor: pointer; display: inline-block; padding: 4px 8px; }
+.footer__credits ul { list-style: none; padding: 0; margin: 10px 0 0; line-height: 1.8; }
+.footer__credits a { text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- whatsapp flotante ---------- */
 .wa-float {
@@ -674,7 +745,7 @@ body.city-open .hotspot--origin .hotspot__name { opacity: 0; }
 .timeline li::before { content: ''; position: absolute; left: -6px; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--bg-2); border: 2px solid var(--orange); }
 .modal__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
 .modal__price small { display: block; font-size: 12px; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; }
-.modal__price strong { font-family: var(--serif); font-size: 30px; font-weight: 500; }
+.modal__price strong { font-family: var(--serif); font-size: 24px; font-weight: 500; }
 .modal__close {
   position: absolute; top: 16px; right: 16px; z-index: 3;
   width: 46px; height: 46px; border-radius: 50%;
@@ -719,6 +790,8 @@ body.city-open .hotspot--origin .hotspot__name { opacity: 0; }
   .hero::before { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(180deg, transparent, rgba(6,10,28,.85) 35%); pointer-events: none; }
   .hero__chips { display: none; }
   .hero__title .italic { padding-left: .3em; }
+  .about { grid-template-columns: 1fr; padding-top: 12vh; }
+  .about__photo { max-width: 420px; width: 100%; aspect-ratio: 1 / 1; }
   .steps { grid-template-columns: 1fr 1fr; row-gap: 10px; }
   .steps__path { display: none; }
   .step { padding-top: 90px; }
