@@ -7,13 +7,10 @@
    - lugar:       subtítulo (ciudad / provincia)
    - categoria:   región ('Norte', 'Litoral', 'Cuyo', 'Patagonia', 'Buenos Aires'...).
                   El filtro del catálogo se arma solo con estas regiones.
-   - dias/noches: duración
-   - transporte:  texto libre ('Bus', 'Bus semi-cama', etc.)
-   - nivel:       para qué cursos está pensado ('Secundaria', 'Primaria y secundaria'...)
    - resumen:     una o dos frases
    - aprenden:    contenidos que se trabajan en el viaje
    - recorrido:   lugares o momentos principales del viaje
-   - lat/lon:     coordenadas (para el globo 3D). Se sacan de Google Maps:
+   - lat/lon:     coordenadas (para el mapa 3D). Se sacan de Google Maps:
                   click derecho sobre el lugar → copiar coordenadas.
    - colores:     [cielo arriba, cielo abajo, sol]  -> colores de la ilustración
    - escena:      'montana' | 'cataratas' | 'glaciar' | 'cerros' | 'playa' | 'ruinas' | 'ciudad'
@@ -32,7 +29,7 @@ window.CONTACTO = {
   whatsappVisible: '3564 50-1849',
   // Foto de Gustavo para la sección "Quién soy". Vacía = se muestran sus iniciales.
   foto: 'img/gustavo.webp',
-  // Punto de partida de los viajes (origen de las rutas en el globo)
+  // Punto de partida de los viajes (origen de las rutas en el mapa)
   origen: { nombre: 'San Francisco, Córdoba', lat: -31.43, lon: -62.08 },
 };
 
@@ -42,9 +39,6 @@ window.DESTINOS = [
     nombre: 'Buenos Aires histórica',
     lugar: 'Ciudad de Buenos Aires',
     categoria: 'Buenos Aires',
-    dias: 4, noches: 3,
-    transporte: 'Bus',
-    nivel: 'Primaria y secundaria',
     resumen: 'Recorrer los lugares donde se escribió la historia argentina: del Cabildo a la Casa Rosada y el Congreso.',
     aprenden: ['Revolución de Mayo e independencia', 'Cómo funcionan las instituciones democráticas', 'Patrimonio y arquitectura de la ciudad', 'Inmigración y barrios porteños'],
     recorrido: ['Plaza de Mayo, Cabildo y Casa Rosada', 'Visita al Congreso de la Nación', 'Museo Histórico Nacional', 'La Boca y Caminito'],
@@ -59,9 +53,6 @@ window.DESTINOS = [
     nombre: 'Tucumán, cuna de la Independencia',
     lugar: 'San Miguel de Tucumán · Tafí del Valle',
     categoria: 'Norte',
-    dias: 5, noches: 4,
-    transporte: 'Bus',
-    nivel: 'Primaria y secundaria',
     resumen: 'La Casa Histórica donde se declaró la Independencia, los valles tucumanos y la Ciudad Sagrada de Quilmes.',
     aprenden: ['El Congreso de Tucumán de 1816', 'Pueblos originarios del noroeste', 'Yungas y valles: cambios de ambiente', 'Producción regional: la caña de azúcar'],
     recorrido: ['Casa Histórica de la Independencia', 'Tafí del Valle y el Parque de los Menhires', 'Ciudad Sagrada de Quilmes', 'Cerro San Javier y las yungas'],
@@ -76,9 +67,6 @@ window.DESTINOS = [
     nombre: 'Salta y Jujuy',
     lugar: 'Norte argentino',
     categoria: 'Norte',
-    dias: 7, noches: 6,
-    transporte: 'Bus',
-    nivel: 'Secundaria',
     resumen: 'La Quebrada de Humahuaca, Patrimonio de la Humanidad, las Salinas Grandes y la cultura andina viva.',
     aprenden: ['Relieve y clima de la Puna', 'Culturas andinas y el Camino del Inca', 'Patrimonio de la Humanidad (UNESCO)', 'Güemes y la guerra gaucha'],
     recorrido: ['Salta: Cabildo y Museo de Arqueología de Alta Montaña', 'Purmamarca y el Cerro de los Siete Colores', 'Tilcara: el Pucará y Humahuaca', 'Salinas Grandes'],
@@ -93,9 +81,6 @@ window.DESTINOS = [
     nombre: 'Iguazú y Misiones',
     lugar: 'Misiones · Litoral',
     categoria: 'Litoral',
-    dias: 6, noches: 5,
-    transporte: 'Bus',
-    nivel: 'Primaria y secundaria',
     resumen: 'Las Cataratas, la selva paranaense y las ruinas jesuíticas de San Ignacio Miní.',
     aprenden: ['Biodiversidad de la selva paranaense', 'El agua y la formación de las cataratas', 'Las misiones jesuítico-guaraníes', 'Áreas protegidas y conservación'],
     recorrido: ['Ruinas de San Ignacio Miní', 'Parque Nacional Iguazú y Garganta del Diablo', 'Hito de las Tres Fronteras', 'Minas de Wanda'],
@@ -110,9 +95,6 @@ window.DESTINOS = [
     nombre: 'Mendoza y el Cruce de los Andes',
     lugar: 'Mendoza · Cuyo',
     categoria: 'Cuyo',
-    dias: 5, noches: 4,
-    transporte: 'Bus',
-    nivel: 'Secundaria',
     resumen: 'Tras los pasos de San Martín: del Campo Histórico El Plumerillo a la alta montaña y el Aconcagua.',
     aprenden: ['La campaña libertadora del general San Martín', 'La cordillera de los Andes y el Aconcagua', 'Oasis y sistemas de riego', 'Economías regionales'],
     recorrido: ['Campo Histórico El Plumerillo', 'Cerro de la Gloria', 'Alta montaña: Uspallata y Puente del Inca', 'Mirador del Aconcagua'],
@@ -127,9 +109,6 @@ window.DESTINOS = [
     nombre: 'Ischigualasto y Talampaya',
     lugar: 'San Juan · La Rioja',
     categoria: 'Cuyo',
-    dias: 5, noches: 4,
-    transporte: 'Bus',
-    nivel: 'Secundaria',
     resumen: 'Un viaje al Triásico: el Valle de la Luna guarda algunos de los dinosaurios más antiguos del mundo.',
     aprenden: ['Paleontología y tiempo geológico', 'Erosión y formación del paisaje', 'Patrimonio Natural de la Humanidad', 'Arte rupestre: los petroglifos'],
     recorrido: ['Parque Provincial Ischigualasto', 'Centro de interpretación paleontológica', 'Cañón de Talampaya', 'Petroglifos de Talampaya'],
@@ -144,9 +123,6 @@ window.DESTINOS = [
     nombre: 'Bariloche y la Patagonia andina',
     lugar: 'Río Negro · Patagonia',
     categoria: 'Patagonia',
-    dias: 7, noches: 6,
-    transporte: 'Bus',
-    nivel: 'Secundaria',
     resumen: 'Lagos, bosques y montañas del Parque Nacional Nahuel Huapi, el primer parque nacional del país.',
     aprenden: ['Glaciaciones y formación de los lagos', 'El bosque andino-patagónico', 'Parques nacionales y conservación', 'Historia de la Patagonia y pueblos originarios'],
     recorrido: ['Centro Cívico y Museo de la Patagonia', 'Circuito Chico y Llao Llao', 'Isla Victoria y Bosque de Arrayanes', 'Cerro Catedral'],
@@ -161,9 +137,6 @@ window.DESTINOS = [
     nombre: 'Península Valdés',
     lugar: 'Chubut · Patagonia',
     categoria: 'Patagonia',
-    dias: 6, noches: 5,
-    transporte: 'Bus',
-    nivel: 'Secundaria',
     resumen: 'Ballenas, lobos y elefantes marinos en uno de los ecosistemas costeros más ricos del planeta.',
     aprenden: ['Fauna marina y cadenas alimentarias', 'Ecosistemas costeros', 'Patrimonio Natural de la Humanidad', 'La colonización galesa en Chubut'],
     recorrido: ['Puerto Madryn y el Ecocentro', 'Avistaje de ballenas en Puerto Pirámides', 'Lobos y elefantes marinos', 'Gaiman y las casas de té galesas'],

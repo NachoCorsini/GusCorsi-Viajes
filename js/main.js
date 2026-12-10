@@ -37,7 +37,6 @@
 
   /* ---------------- Helpers de render ---------------- */
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const duracion = (d) => `${d.dias} días / ${d.noches} noches`;
 
   /* ---------------- Créditos de las fotos (licencias Creative Commons) ---------------- */
   const creditsEl = $('.js-credits');
@@ -55,12 +54,13 @@
   const words = D.map((d) => d.nombre);
   track.innerHTML = [...words, ...words].map((w) => `<span class="marquee__item">${esc(w)}</span>`).join('');
 
-  /* ---------------- Globo ---------------- */
+  /* ---------------- Mapa 3D de Argentina (js/mapa.js) ----------------
+     Internamente se sigue llamando "globe": mismo canvas y mismos controles. */
   let globe = null;
   const canvas = $('#globe');
   function initGlobe() {
-    if (!window.Globe) return Promise.resolve(noGlobe());
-    return window.Globe.init({ canvas, destinos: D, origen: C.origen })
+    if (!window.Mapa3D) return Promise.resolve(noGlobe());
+    return window.Mapa3D.init({ canvas, destinos: D, origen: C.origen })
       .then((g) => {
         globe = g;
         if (!g) return noGlobe();
@@ -68,7 +68,7 @@
         return g;
       })
       .catch((err) => {
-        console.warn('No se pudo iniciar el globo 3D:', err);
+        console.warn('No se pudo iniciar el mapa 3D:', err);
         return noGlobe();
       });
   }
@@ -99,7 +99,6 @@
     $('.js-city-place', cityCard).textContent = d.lugar;
     $('#cityCardTitle').textContent = d.nombre;
     $('.js-city-text', cityCard).textContent = d.resumen;
-    $('.js-city-meta', cityCard).innerHTML = [duracion(d), d.transporte, d.nivel].map((t) => `<span class="pill">${esc(t)}</span>`).join('');
     $('.js-city-open', cityCard).dataset.id = d.id;
     $('.js-city-wa', cityCard).href = waLink(msgDestino(d));
   }
@@ -266,7 +265,6 @@
         <div class="card__content">
           <p class="card__place">${esc(d.lugar)}</p>
           <h3 class="card__title">${esc(d.nombre)}</h3>
-          <div class="card__meta"><span>${d.dias} días</span><span>${esc(d.transporte)}</span><span>${esc(d.nivel)}</span></div>
           <div class="card__cta">Ver el viaje ${ARROW}</div>
         </div>
       </div>
@@ -399,11 +397,9 @@
     $('.js-modal-art', modal).innerHTML = Posters.poster(d);
     $('.js-modal-lugar', modal).textContent = d.lugar;
     $('#modalTitle').textContent = d.nombre;
-    $('.js-modal-meta', modal).innerHTML = [duracion(d), d.transporte, d.categoria].map((t) => `<span class="pill">${esc(t)}</span>`).join('');
     $('.js-modal-resumen', modal).textContent = d.resumen;
     $('.js-modal-aprenden', modal).innerHTML = d.aprenden.map((t) => `<li>${esc(t)}</li>`).join('');
     $('.js-modal-recorrido', modal).innerHTML = d.recorrido.map((t) => `<li>${esc(t)}</li>`).join('');
-    $('.js-modal-nivel', modal).textContent = d.nivel;
     $('.js-modal-wa', modal).href = waLink(msgDestino(d));
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
@@ -805,10 +801,10 @@
     if (globe) {
       const s = globe.state;
       gsap.to(s, {
-        // se acerca hasta que Argentina ocupa buena parte de la pantalla
+        // se acerca hasta que Argentina ocupa buena parte de la pantalla (entera, con Tierra del Fuego)
         offsetX: () => (isMobile() ? 0 : 0.2),
-        offsetY: () => (isMobile() ? -0.15 : 0),
-        scale: () => (isMobile() ? 2.6 : 1.5),
+        offsetY: () => (isMobile() ? -0.36 : 0),
+        scale: () => (isMobile() ? 1.5 : 1.2),
         ease: 'none',
         scrollTrigger: { trigger: '#recorrido', start: 'top bottom', end: 'top top', scrub: 1, invalidateOnRefresh: true },
       });

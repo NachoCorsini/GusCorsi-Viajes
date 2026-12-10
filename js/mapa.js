@@ -1,39 +1,33 @@
 /* =====================================================================
-   GLOBO 3D — Three.js
-   Continentes en puntos + atmósfera + rutas animadas + marcadores.
+   MAPA 3D DE ARGENTINA — Three.js
+   Argentina en puntos de luz, inclinada en perspectiva, con las
+   provincias marcadas, rutas animadas desde el origen y marcadores.
    Script clásico (no módulo) para que la web funcione abriendo
    index.html con doble click; Three.js se carga desde CDN.
+   Usa los contornos de js/argentina.js.
    ===================================================================== */
 (function () {
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
   const DEG = Math.PI / 180;
 
-  function latLonToVec(THREE, lat, lon, r = 1) {
-    const phi = (90 - lat) * DEG;
-    const theta = (lon + 180) * DEG;
-    return new THREE.Vector3(
-      -r * Math.sin(phi) * Math.cos(theta),
-      r * Math.cos(phi),
-      r * Math.sin(phi) * Math.sin(theta)
-    );
-  }
+  // Proyección simple (equirectangular corregida) centrada en Argentina
+  const LAT0 = -38.5, LON0 = -64.5;
+  const K = 1 / 15; // unidades 3D por grado
+  const COSL = Math.cos(LAT0 * DEG);
+  const proj = (lon, lat) => [(lon - LON0) * COSL * K, (lat - LAT0) * K];
 
-  function buildLandLookup() {
-    const m = window.LAND_MASK;
-    if (!m) return () => false;
-    const nibs = new Uint8Array(m.data.length);
-    for (let i = 0; i < m.data.length; i++) nibs[i] = parseInt(m.data[i], 16);
-    return (lat, lon) => {
-      let i = Math.floor(90 - lat);
-      let j = Math.floor(lon + 180);
-      i = Math.min(m.h - 1, Math.max(0, i));
-      j = ((j % m.w) + m.w) % m.w;
-      const bit = i * m.w + j;
-      return (nibs[bit >> 2] >> (3 - (bit & 3))) & 1;
-    };
+  function inRing(lon, lat, r) {
+    let inside = false;
+    for (let i = 0, k = r.length - 2; i < r.length; k = i, i += 2) {
+      const xi = r[i], yi = r[i + 1], xk = r[k], yk = r[k + 1];
+      if (yi > lat !== yk > lat && lon < ((xk - xi) * (lat - yi)) / (yk - yi) + xi) inside = !inside;
+    }
+    return inside;
   }
 
   async function init({ canvas, destinos, origen }) {
+    const PROV = window.ARGENTINA;
+    if (!PROV) return null;
     const THREE = await import(THREE_URL);
 
     let renderer;
@@ -52,54 +46,43 @@
     const FOV_TAN = Math.tan((45 / 2) * DEG);
 
     // Estado controlable desde afuera (GSAP lo anima)
-    // zoom y shiftY se suman a scale/offsetY (para enfocar una ciudad sin pelear con el scroll)
     const state = { offsetX: 0.42, offsetY: 0, scale: 1, draw: 0, zoom: 1, shiftY: 0 };
 
-    const tilt = new THREE.Group();
-    const spin = new THREE.Group();
-    tilt.add(spin);
-    scene.add(tilt);
+    // holder: posición en pantalla · pivot: inclinación/giro · map: el plano del mapa (con paneo)
+    const holder = new THREE.Group();
+    const pivot = new THREE.Group();
+    const map = new THREE.Group();
+    holder.add(pivot);
+    pivot.add(map);
+    scene.add(holder);
 
-    /* ---------- Esfera base (oculta los puntos de atrás) ---------- */
-    const sphereMat = new THREE.ShaderMaterial({
-      uniforms: { uBase: { value: new THREE.Color('#070c24') }, uRim: { value: new THREE.Color('#1e6fff') } },
-      vertexShader: `
-        varying vec3 vN; varying vec3 vV;
-        void main(){
-          vec4 mv = modelViewMatrix * vec4(position,1.0);
-          vN = normalize(normalMatrix * normal);
-          vV = normalize(-mv.xyz);
-          gl_Position = projectionMatrix * mv;
-        }`,
-      fragmentShader: `
-        uniform vec3 uBase; uniform vec3 uRim;
-        varying vec3 vN; varying vec3 vV;
-        void main(){
-          float f = pow(1.0 - max(dot(vN, vV), 0.0), 3.0);
-          gl_FragColor = vec4(uBase + uRim * f * 0.55, 1.0);
-        }`,
-    });
-    spin.add(new THREE.Mesh(new THREE.SphereGeometry(0.995, 64, 64), sphereMat));
-
-    /* ---------- Continentes en puntos ---------- */
-    const isLand = buildLandLookup();
-    const pos = [];
-    const rnd = [];
-    const STEP = 1.05;
-    for (let lat = -86; lat <= 86; lat += STEP) {
-      const count = Math.max(1, Math.floor((360 * Math.cos(lat * DEG)) / STEP));
-      const off = Math.random() * (360 / count);
-      for (let k = 0; k < count; k++) {
-        const lon = -180 + off + (k * 360) / count;
-        if (!isLand(lat, lon)) continue;
-        const v = latLonToVec(THREE, lat, lon, 1.0);
-        pos.push(v.x, v.y, v.z);
+    /* ---------- Puntos de Argentina ---------- */
+    let minLon = 0, maxLon = -180, minLat = 0, maxLat = -90;
+    PROV.forEach((p) => p.anillos.forEach((r) => {
+      for (let i = 0; i < r.length; i += 2) {
+        minLon = Math.min(minLon, r[i]); maxLon = Math.max(maxLon, r[i]);
+        minLat = Math.min(minLat, r[i + 1]); maxLat = Math.max(maxLat, r[i + 1]);
+      }
+    }));
+    const pos = [], rnd = [], tint = [];
+    const STEP_LAT = 0.3;
+    const STEP_LON = STEP_LAT / COSL;
+    const provTint = PROV.map((_, i) => ((i * 0.618) % 1));
+    for (let lat = minLat; lat <= maxLat; lat += STEP_LAT) {
+      const row = Math.round((lat - minLat) / STEP_LAT);
+      for (let lon = minLon + (row % 2) * STEP_LON * 0.5; lon <= maxLon; lon += STEP_LON) {
+        const pi = PROV.findIndex((p) => p.anillos.some((r) => inRing(lon, lat, r)));
+        if (pi < 0) continue;
+        const [x, y] = proj(lon, lat);
+        pos.push(x, y, 0);
         rnd.push(Math.random());
+        tint.push(provTint[pi]);
       }
     }
     const dotGeo = new THREE.BufferGeometry();
     dotGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     dotGeo.setAttribute('aRand', new THREE.Float32BufferAttribute(rnd, 1));
+    dotGeo.setAttribute('aTint', new THREE.Float32BufferAttribute(tint, 1));
     const dotMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -108,107 +91,120 @@
         uSize: { value: 0.0125 },
         uScale: { value: 500 },
         uColA: { value: new THREE.Color('#38e1ff') },
-        uColB: { value: new THREE.Color('#ffb36b') },
+        uColB: { value: new THREE.Color('#3a7bff') },
+        uColC: { value: new THREE.Color('#ffb36b') },
       },
       vertexShader: `
-        attribute float aRand;
-        uniform float uSize; uniform float uScale;
-        varying float vFacing; varying float vRand;
+        attribute float aRand; attribute float aTint;
+        uniform float uSize; uniform float uScale; uniform float uTime;
+        varying float vRand; varying float vTint;
         void main(){
-          vec4 mv = modelViewMatrix * vec4(position,1.0);
-          vec3 n = normalize(normalMatrix * position);
-          vFacing = dot(n, normalize(-mv.xyz));
-          vRand = aRand;
+          vRand = aRand; vTint = aTint;
+          vec3 p = position;
+          p.z += 0.006 * sin(uTime * 1.2 + aRand * 40.0);
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = uSize * uScale / -mv.z;
         }`,
       fragmentShader: `
-        uniform float uTime; uniform vec3 uColA; uniform vec3 uColB;
-        varying float vFacing; varying float vRand;
+        uniform float uTime; uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uColC;
+        varying float vRand; varying float vTint;
         void main(){
           vec2 c = gl_PointCoord - 0.5;
           float d = length(c);
           if (d > 0.5) discard;
-          float a = smoothstep(0.5, 0.15, d);
-          float tw = 0.7 + 0.3 * sin(uTime * 1.6 + vRand * 50.0);
-          vec3 col = mix(uColA, uColB, smoothstep(0.82, 1.0, vRand));
-          float f = smoothstep(-0.05, 0.55, vFacing);
-          gl_FragColor = vec4(col * tw, a * f);
+          float a = smoothstep(0.5, 0.12, d);
+          float tw = 0.72 + 0.28 * sin(uTime * 1.6 + vRand * 50.0);
+          vec3 col = mix(uColA, uColB, vTint * 0.75);
+          col = mix(col, uColC, smoothstep(0.9, 1.0, vRand));
+          gl_FragColor = vec4(col * tw, a * 0.95);
         }`,
     });
-    spin.add(new THREE.Points(dotGeo, dotMat));
+    map.add(new THREE.Points(dotGeo, dotMat));
 
-    /* ---------- Atmósfera ---------- */
-    const ATM_R = 1.16;
-    const atmMat = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: THREE.BackSide,
-      blending: THREE.AdditiveBlending,
-      uniforms: { uColor: { value: new THREE.Color('#3aa0ff') } },
-      vertexShader: `
-        varying vec3 vN; varying vec3 vV;
-        void main(){
-          vec4 mv = modelViewMatrix * vec4(position,1.0);
-          vN = normalize(normalMatrix * normal);
-          vV = normalize(-mv.xyz);
-          gl_Position = projectionMatrix * mv;
-        }`,
-      fragmentShader: `
-        uniform vec3 uColor;
-        varying vec3 vN; varying vec3 vV;
-        void main(){
-          float d = abs(dot(vN, vV));
-          float i = pow(clamp(d / 0.5, 0.0, 1.0), 3.0);
-          gl_FragColor = vec4(uColor, i * 0.9);
-        }`,
-    });
-    tilt.add(new THREE.Mesh(new THREE.SphereGeometry(ATM_R, 64, 64), atmMat));
+    /* ---------- Límites de provincias ---------- */
+    const linePos = [];
+    PROV.forEach((p) => p.anillos.forEach((r) => {
+      for (let i = 0; i < r.length; i += 2) {
+        const j = (i + 2) % r.length;
+        const a = proj(r[i], r[i + 1]), b = proj(r[j], r[j + 1]);
+        linePos.push(a[0], a[1], 0.002, b[0], b[1], 0.002);
+      }
+    }));
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
+    map.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({
+      color: '#6fdcff', transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending,
+    })));
+
+    /* ---------- Grilla de fondo y resplandor ---------- */
+    const [gx0, gy0] = proj(-78, -58);
+    const [gx1, gy1] = proj(-48, -18);
+    const gridPos = [];
+    for (let lon = -78; lon <= -48; lon += 5) { const [x] = proj(lon, 0); gridPos.push(x, gy0, -0.01, x, gy1, -0.01); }
+    for (let lat = -58; lat <= -18; lat += 5) { const [, y] = proj(0, lat); gridPos.push(gx0, y, -0.01, gx1, y, -0.01); }
+    const gridGeo = new THREE.BufferGeometry();
+    gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPos, 3));
+    map.add(new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: '#3a6bff', transparent: true, opacity: 0.08, depthWrite: false })));
+
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = glowCanvas.height = 128;
+    const gctx = glowCanvas.getContext('2d');
+    const gg = gctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gg.addColorStop(0, 'rgba(58,120,255,0.55)');
+    gg.addColorStop(0.5, 'rgba(58,120,255,0.18)');
+    gg.addColorStop(1, 'rgba(58,120,255,0)');
+    gctx.fillStyle = gg;
+    gctx.fillRect(0, 0, 128, 128);
+    const [mx0, my0] = proj(minLon, minLat);
+    const [mx1, my1] = proj(maxLon, maxLat);
+    const glow = new THREE.Mesh(
+      new THREE.PlaneGeometry((mx1 - mx0) * 2.2, (my1 - my0) * 1.4),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowCanvas), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    glow.position.set((mx0 + mx1) / 2, (my0 + my1) / 2, -0.03);
+    map.add(glow);
+    // el mapa se centra en su caja
+    const center = new THREE.Vector3((mx0 + mx1) / 2, (my0 + my1) / 2, 0);
+    map.position.copy(center).multiplyScalar(-1);
+    const mapBase = map.position.clone();
 
     /* ---------- Marcadores ---------- */
     const markers = {};
-    // tamaños pensados para ver Argentina de cerca
-    const ringGeo = new THREE.RingGeometry(0.009, 0.0125, 40);
-    const coreGeo = new THREE.SphereGeometry(0.0055, 16, 16);
-    const Z = new THREE.Vector3(0, 0, 1);
-    const Y = new THREE.Vector3(0, 1, 0);
-
+    const ringGeo = new THREE.RingGeometry(0.02, 0.027, 40);
+    const coreGeo = new THREE.SphereGeometry(0.011, 16, 16);
     function addMarker(id, lat, lon, color, isOrigin) {
-      const n = latLonToVec(THREE, lat, lon, 1).normalize();
+      const [x, y] = proj(lon, lat);
       const g = new THREE.Group();
-      g.position.copy(n.clone().multiplyScalar(1.003));
-      g.quaternion.setFromUnitVectors(Z, n);
-
+      g.position.set(x, y, 0.004);
       const core = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color }));
       const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
       g.add(core, ring);
-      spin.add(g);
-
-      // haz de luz vertical
-      const h = isOrigin ? 0.07 : 0.045;
+      const h = isOrigin ? 0.2 : 0.13;
       const beam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.0012, 0.0012, h, 8, 1, true),
+        new THREE.CylinderGeometry(0.0022, 0.0022, h, 8, 1, true),
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false })
       );
-      beam.position.copy(n.clone().multiplyScalar(1 + h / 2));
-      beam.quaternion.setFromUnitVectors(Y, n);
-      spin.add(beam);
-
-      markers[id] = { group: g, core, ring, beam, n, lat, lon, phase: Math.random() * 10, color: new THREE.Color(color), isOrigin };
+      beam.rotation.x = Math.PI / 2;
+      beam.position.z = h / 2;
+      g.add(beam);
+      map.add(g);
+      markers[id] = { group: g, core, ring, beam, x, y, phase: Math.random() * 10, isOrigin };
     }
-
     addMarker('__origen', origen.lat, origen.lon, '#ff8a3d', true);
     destinos.forEach((d) => addMarker(d.id, d.lat, d.lon, '#45e3ff', false));
 
-    /* ---------- Rutas (arcos) ---------- */
+    /* ---------- Rutas (arcos de luz) ---------- */
     const arcs = {};
-    const start = latLonToVec(THREE, origen.lat, origen.lon, 1.003);
+    const [ox, oy] = proj(origen.lon, origen.lat);
+    const start = new THREE.Vector3(ox, oy, 0.004);
     destinos.forEach((d, idx) => {
-      const end = latLonToVec(THREE, d.lat, d.lon, 1.003);
+      const [ex, ey] = proj(d.lon, d.lat);
+      const end = new THREE.Vector3(ex, ey, 0.004);
       const dist = start.distanceTo(end);
-      const lift = 1 + Math.max(0.02, dist * 0.4);
-      const c1 = start.clone().lerp(end, 0.25).normalize().multiplyScalar(lift);
-      const c2 = start.clone().lerp(end, 0.75).normalize().multiplyScalar(lift);
+      const lift = 0.05 + dist * 0.38;
+      const c1 = start.clone().lerp(end, 0.25); c1.z = lift;
+      const c2 = start.clone().lerp(end, 0.75); c2.z = lift;
       const curve = new THREE.CubicBezierCurve3(start, c1, c2, end);
       const mat = new THREE.ShaderMaterial({
         transparent: true,
@@ -233,15 +229,14 @@
             float head = fract(uTime * 0.22 + uOffset) * 1.3 - 0.15;
             float d = t - head;
             float trail = smoothstep(-0.22, 0.0, d) * (1.0 - step(0.0, d));
-            float base = 0.16 + 0.5 * uActive;
+            float base = 0.22 + 0.5 * uActive;
             float a = base + trail * (0.75 + 0.25 * uActive);
             a *= smoothstep(0.0, 0.04, t) * smoothstep(1.0, 0.96, t);
             vec3 col = mix(uColor, uHead, trail);
             gl_FragColor = vec4(col, a);
           }`,
       });
-      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, 0.0018, 6, false), mat);
-      spin.add(mesh);
+      map.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.0035, 6, false), mat));
       arcs[d.id] = mat;
     });
 
@@ -255,8 +250,7 @@
     grd.addColorStop(1, 'rgba(255,255,255,0)');
     sctx.fillStyle = grd;
     sctx.fillRect(0, 0, 32, 32);
-    const starPos = [];
-    const starCol = [];
+    const starPos = [], starCol = [];
     const palette = [new THREE.Color('#ffffff'), new THREE.Color('#9fd8ff'), new THREE.Color('#ffd6a8')];
     for (let i = 0; i < 1800; i++) {
       const r = 14 + Math.random() * 30;
@@ -277,82 +271,59 @@
     scene.add(stars);
 
     /* ---------- Orientación / foco ---------- */
-    // El globo descansa mirando a Argentina. Se puede arrastrar,
-    // y al soltarlo vuelve solo a su lugar.
-    const HOME = { lat: -38, lon: -65 };
-    const h0 = latLonToVec(THREE, HOME.lat, HOME.lon);
-    const HOME_SPIN = -Math.atan2(h0.x, h0.z);
-    const HOME_TILT = HOME.lat * DEG;
+    // En reposo el mapa está inclinado hacia atrás, como sobre una mesa, y se balancea apenas.
+    const HOME_TILT = -0.78;
+    const HOME_YAW = -0.22;
+    const TILT_MIN = -1.25, TILT_MAX = -0.2, YAW_LIMIT = 0.9;
     let mode = 'home'; // 'home' | 'focus' | 'free'
     let releasedAt = 0;
-    let active = null;
-    let hovered = null;
-    let targetSpin = null;
-    let dragging = false;
-    let dragVel = 0;
-    let targetTilt = HOME_TILT;
-    spin.rotation.y = HOME_SPIN;
-    tilt.rotation.x = HOME_TILT;
-
-    function goHome() {
-      mode = 'home';
-      targetSpin = null;
-      targetTilt = HOME_TILT;
-    }
-
-    function nearestAngle(current, target) {
-      const TWO = Math.PI * 2;
-      let d = (target - current) % TWO;
-      if (d > Math.PI) d -= TWO;
-      if (d < -Math.PI) d += TWO;
-      return current + d;
-    }
+    let active = null, hovered = null;
+    let dragging = false, yawVel = 0, tiltVel = 0;
+    let targetYaw = HOME_YAW, targetTilt = HOME_TILT;
+    const pan = new THREE.Vector2(0, 0), targetPan = new THREE.Vector2(0, 0);
+    pivot.rotation.x = HOME_TILT;
+    pivot.rotation.y = HOME_YAW;
 
     function updateArcs() {
       Object.entries(arcs).forEach(([k, mat]) => (mat.userData.target = k === active ? 1 : k === hovered ? 0.6 : 0));
     }
-
+    function goHome() {
+      mode = 'home';
+      targetTilt = HOME_TILT;
+      targetPan.set(0, 0);
+    }
     function focus(id) {
       const m = markers[id];
       if (!m) return;
       active = id;
       mode = 'focus';
-      dragVel = 0;
-      targetSpin = nearestAngle(spin.rotation.y, -Math.atan2(m.n.x, m.n.z));
-      targetTilt = Math.max(-0.9, Math.min(0.9, m.lat * DEG));
+      // acerca el destino al centro y endereza un poco el mapa
+      targetPan.set(-(m.x - center.x) * 0.75, -(m.y - center.y) * 0.75);
+      targetTilt = -0.6;
+      targetYaw = HOME_YAW * 0.5;
       updateArcs();
     }
-
     function unfocus() {
       active = null;
       goHome();
       updateArcs();
     }
-
     function highlight(id) {
       hovered = id || null;
       updateArcs();
     }
 
     /* ---------- Arrastrar para girar ---------- */
-    const TILT_LIMIT = 1.2; // ~70°: deja ver los polos sin dar vuelta el globo
-    let tiltVel = 0;
     function dragStart() {
       dragging = true;
       mode = 'free';
-      dragVel = 0;
-      tiltVel = 0;
-      targetSpin = null;
-      // arranca desde la inclinación actual (sin saltos)
-      targetTilt = tilt.rotation.x - mouse.sy * 0.25;
+      yawVel = tiltVel = 0;
     }
     function dragBy(dx, dy = 0) {
-      const a = dx * 0.0055;
-      spin.rotation.y += a;
-      dragVel = a;
-      const b = dy * 0.0055;
-      targetTilt = Math.max(-TILT_LIMIT, Math.min(TILT_LIMIT, targetTilt + b));
-      tiltVel = b;
+      yawVel = dx * 0.004;
+      tiltVel = dy * 0.003;
+      targetYaw = Math.max(-YAW_LIMIT, Math.min(YAW_LIMIT, targetYaw + yawVel));
+      targetTilt = Math.max(TILT_MIN, Math.min(TILT_MAX, targetTilt + tiltVel));
     }
     function dragEnd() {
       dragging = false;
@@ -361,15 +332,13 @@
 
     /* ---------- Proyección de marcadores a pantalla ---------- */
     const projected = [];
+    const tmp = new THREE.Vector3();
     function projectMarkers() {
       projected.length = 0;
-      tilt.getWorldPosition(tmp2);
       Object.entries(markers).forEach(([id, m]) => {
         m.group.getWorldPosition(tmp);
-        const normal = tmp3.copy(tmp).sub(tmp2).normalize();
-        const facing = normal.dot(tmp4.copy(camera.position).sub(tmp).normalize());
         tmp.project(camera);
-        projected.push({ id, x: (tmp.x * 0.5 + 0.5) * W, y: (-tmp.y * 0.5 + 0.5) * H, facing });
+        projected.push({ id, x: (tmp.x * 0.5 + 0.5) * W, y: (-tmp.y * 0.5 + 0.5) * H, facing: 1 });
       });
       return projected;
     }
@@ -399,10 +368,6 @@
 
     /* ---------- Loop ---------- */
     const clock = new THREE.Clock();
-    const tmp = new THREE.Vector3();
-    const tmp2 = new THREE.Vector3();
-    const tmp3 = new THREE.Vector3();
-    const tmp4 = new THREE.Vector3();
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let running = true;
 
@@ -412,39 +377,30 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
-      // cámara y posición del globo
+      // cámara y posición del mapa en pantalla
       const dist = baseDist / (state.scale * state.zoom);
       camera.position.set(0, 0, dist);
       camera.updateMatrixWorld();
       const halfH = FOV_TAN * dist;
       const halfW = halfH * camera.aspect;
-      tilt.position.set(state.offsetX * halfW, (state.offsetY + state.shiftY) * halfH, 0);
+      holder.position.set(state.offsetX * halfW, (state.offsetY + state.shiftY) * halfH, 0);
 
-      // rotación
-      if (dragging || (hovered && mode !== 'focus')) {
-        // la mueve el usuario, o está apuntando a una ciudad: quieto
-        dragVel = 0;
-      } else if (mode === 'free') {
-        // inercia al soltar y, después de un momento, vuelve a Argentina
-        spin.rotation.y += dragVel;
-        dragVel *= 0.93;
-        if (Math.abs(tiltVel) > 0.0001) {
-          targetTilt = Math.max(-TILT_LIMIT, Math.min(TILT_LIMIT, targetTilt + tiltVel));
-          tiltVel *= 0.9;
-        }
+      // giro / inclinación
+      if (mode === 'free' && !dragging) {
         if (t - releasedAt > 2.5) goHome();
-      } else {
-        // en reposo se balancea apenas sobre Argentina
-        const sway = reduce ? 0 : Math.sin(t * 0.25) * 0.1;
-        const goal = mode === 'focus' ? targetSpin : nearestAngle(spin.rotation.y, HOME_SPIN + sway);
-        spin.rotation.y += (goal - spin.rotation.y) * Math.min(1, dt * (mode === 'focus' ? 2.6 : 1.4));
       }
+      if (mode === 'home' && !hovered) {
+        targetYaw = HOME_YAW + (reduce ? 0 : Math.sin(t * 0.3) * 0.12);
+      }
+      const k = Math.min(1, dt * (dragging ? 12 : mode === 'focus' ? 2.6 : 1.6));
+      pivot.rotation.y += (targetYaw + mouse.sx * 0.15 - pivot.rotation.y) * k;
+      pivot.rotation.x += (targetTilt + mouse.sy * 0.12 - pivot.rotation.x) * k;
       mouse.sx += (mouse.x - mouse.sx) * dt * 2;
       mouse.sy += (mouse.y - mouse.sy) * dt * 2;
-      const tTarget = targetTilt + mouse.sy * 0.25;
-      // mientras se arrastra sigue al dedo/mouse más de cerca
-      tilt.rotation.x += (tTarget - tilt.rotation.x) * Math.min(1, dt * (dragging ? 12 : 2.6));
-      tilt.rotation.z = -mouse.sx * 0.08;
+
+      // paneo hacia el destino enfocado + flotación suave
+      pan.lerp(targetPan, Math.min(1, dt * 2.4));
+      map.position.set(mapBase.x + pan.x, mapBase.y + pan.y, reduce ? 0 : Math.sin(t * 0.8) * 0.02);
       stars.rotation.y = t * 0.004 + mouse.sx * 0.15;
       stars.rotation.x = mouse.sy * 0.1;
 
@@ -461,12 +417,10 @@
       Object.entries(markers).forEach(([id, m]) => {
         const isActive = id === active;
         const p = ((t * 0.7 + m.phase) % 1.6) / 1.6;
-        const sc = 1 + p * (isActive ? 3.2 : 1.8);
-        m.ring.scale.setScalar(sc);
+        m.ring.scale.setScalar(1 + p * (isActive ? 3.2 : 1.8));
         m.ring.material.opacity = (1 - p) * (isActive ? 1 : 0.7);
         const target = isActive ? 1.9 : 1;
-        const s = m.core.scale.x + (target - m.core.scale.x) * Math.min(1, dt * 6);
-        m.core.scale.setScalar(s);
+        m.core.scale.setScalar(m.core.scale.x + (target - m.core.scale.x) * Math.min(1, dt * 6));
         m.beam.scale.y = 0.7 + 0.3 * Math.sin(t * 2 + m.phase) + (isActive ? 0.8 : 0);
       });
 
@@ -474,7 +428,7 @@
 
       // posiciones en pantalla para los puntos clickeables (HTML)
       if (onFrame) {
-        tilt.updateMatrixWorld();
+        holder.updateMatrixWorld();
         onFrame(projectMarkers(), active);
       }
     }
@@ -496,5 +450,5 @@
     };
   }
 
-  window.Globe = { init };
+  window.Mapa3D = { init };
 })();
