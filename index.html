@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guscorsi Viajes · Gustavo Corsini</title>
+  <meta name="description" content="Guscorsi Viajes — viajes grupales y a medida organizados por Gustavo Corsini. Conocé los destinos y consultá por WhatsApp." />
+  <meta name="theme-color" content="#060a1c" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23060a1c' stroke='%23ff8a3d' stroke-width='4'/><path d='M14 38 Q32 6 50 38' fill='none' stroke='%2345e3ff' stroke-width='4' stroke-linecap='round'/></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="is-loading">
+
+  <!-- ============ LOADER ============ -->
+  <div id="loader" aria-hidden="true">
+    <svg class="loader__route" viewBox="0 0 400 140">
+      <path id="loaderPath" d="M20 110 C 110 -10, 290 -10, 380 110" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="4 8" />
+      <path class="loader__trail" d="M20 110 C 110 -10, 290 -10, 380 110" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round" />
+      <defs>
+        <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#45e3ff" /><stop offset="1" stop-color="#ff8a3d" /></linearGradient>
+      </defs>
+      <circle cx="20" cy="110" r="5" fill="#ff8a3d" />
+      <circle cx="380" cy="110" r="5" fill="#45e3ff" />
+      <g class="loader__plane">
+        <path d="M0 -3 L14 0 L0 3 L3 0 Z M5 0 L-2 -9 L1 -9 L9 0 L1 9 L-2 9 Z" fill="#fff" />
+      </g>
+    </svg>
+    <div class="loader__brand">GUSCORSI <span>viajes</span></div>
+    <div class="loader__count"><span id="loaderNum">0</span>%</div>
+  </div>
+
+  <!-- ============ CURSOR ============ -->
+  <div class="cursor" aria-hidden="true"><div class="cursor__dot"></div><div class="cursor__ring"><span class="cursor__text">Ver</span></div></div>
+
+  <!-- ============ GLOBO 3D (fondo fijo) ============ -->
+  <canvas id="globe" aria-hidden="true"></canvas>
+  <div class="globe-fallback" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="nav">
+    <a href="#inicio" class="nav__logo">
+      <span class="nav__logo-mark"></span>
+      <span class="nav__logo-text">GUSCORSI<small>viajes</small></span>
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      <a href="#recorrido">Recorrido</a>
+      <a href="#destinos">Destinos</a>
+      <a href="#galeria">Galería 360°</a>
+      <a href="#como">Cómo viajamos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a class="btn btn--wa btn--sm nav__cta js-wa" href="#" target="_blank" rel="noopener">
+      <svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg><span>Escribime</span>
+    </a>
+    <button class="nav__burger" aria-label="Abrir menú"><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu" aria-hidden="true">
+    <a href="#recorrido">Recorrido</a>
+    <a href="#destinos">Destinos</a>
+    <a href="#galeria">Galería 360°</a>
+    <a href="#como">Cómo viajamos</a>
+    <a href="#contacto">Contacto</a>
+  </div>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="inicio">
+      <div class="hero__content">
+        <p class="eyebrow hero__eyebrow"><span class="pulse-dot"></span> Viajes grupales y a medida · por Gustavo Corsini</p>
+        <h1 class="hero__title">
+          <span class="line"><span class="split">El mundo</span></span>
+          <span class="line"><span class="split italic">te está</span></span>
+          <span class="line"><span class="split">esperando<em class="accent">.</em></span></span>
+        </h1>
+        <p class="hero__lead">Elegí el destino, nosotros nos ocupamos del resto: traslados, hoteles, excursiones y un coordinador que te acompaña de principio a fin.</p>
+        <div class="hero__ctas">
+          <a href="#destinos" class="btn btn--primary" data-magnetic><span>Ver destinos</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+          <a href="#" class="btn btn--ghost js-wa" target="_blank" rel="noopener" data-magnetic><svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg><span>Consultar por WhatsApp</span></a>
+        </div>
+      </div>
+
+      <div class="hero__chips" aria-hidden="true">
+        <div class="chip chip--a" data-float><strong class="js-count-destinos">0</strong><span>destinos<br />para elegir</span></div>
+        <div class="chip chip--b" data-float><svg class="ico" viewBox="0 0 24 24"><path d="M2 16l20-6-20-6 4 6-4 6z" /></svg><span>Salidas<br /><b>2027 · 2028</b></span></div>
+        <div class="chip chip--c" data-float><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg><span>Coordinador<br /><b>en todo el viaje</b></span></div>
+      </div>
+
+      <a href="#recorrido" class="scroll-hint" aria-label="Bajar">
+        <span>Deslizá para despegar</span>
+        <span class="scroll-hint__line"></span>
+      </a>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track js-marquee"></div>
+    </div>
+
+    <!-- ============ RECORRIDO (scrollytelling con el globo) ============ -->
+    <section class="journey" id="recorrido">
+      <div class="journey__stage js-journey-stage">
+        <div class="journey__intro">
+          <p class="eyebrow">01 — El recorrido</p>
+          <h2 class="h2 reveal-words">Desde nuestra ciudad, <em>a todo el mundo.</em></h2>
+          <p class="lead reveal">Cada línea del globo es un viaje que sale desde <span class="js-origen"></span>. Tocá una ciudad para conocerlo.</p>
+          <p class="journey__hint reveal"><span class="pulse-dot"></span> Tocá un punto · arrastrá para girar el globo</p>
+        </div>
+      </div>
+
+      <!-- puntos clickeables sobre el globo (los posiciona el JS) -->
+      <div class="hotspots js-hotspots"></div>
+
+      <!-- card de la ciudad elegida -->
+      <div class="city-card js-city-card" role="dialog" aria-modal="false" aria-labelledby="cityCardTitle" aria-hidden="true">
+        <button class="city-card__close js-city-close" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        <div class="city-card__art js-city-art"></div>
+        <div class="city-card__body">
+          <p class="city-card__place js-city-place"></p>
+          <h3 class="city-card__title" id="cityCardTitle"></h3>
+          <p class="city-card__text js-city-text"></p>
+          <div class="city-card__meta js-city-meta"></div>
+          <div class="city-card__actions">
+            <button class="btn btn--primary btn--sm js-city-open"><span>Ver el viaje</span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+            <a class="btn btn--ghost btn--sm js-city-wa" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg><span>Consultar</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CATÁLOGO ============ -->
+    <section class="catalog" id="destinos">
+      <div class="catalog__bg" aria-hidden="true"></div>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">02 — Catálogo</p>
+          <h2 class="h2 reveal-words">Elegí tu próxima <em>aventura.</em></h2>
+        </div>
+        <div class="filters js-filters" role="tablist" aria-label="Filtrar destinos"></div>
+      </div>
+      <div class="cards js-cards"></div>
+    </section>
+
+    <!-- ============ GALERÍA 360 ============ -->
+    <section class="gallery" id="galeria">
+      <div class="gallery__sticky">
+        <div class="gallery__head">
+          <p class="eyebrow">03 — Galería 360°</p>
+          <h2 class="h2 reveal-words">Girá el mundo <em>con el scroll.</em></h2>
+          <p class="gallery__hint">Arrastrá o seguí bajando · tocá una postal para ver el viaje</p>
+        </div>
+        <div class="ring-stage">
+          <div class="ring js-ring"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CÓMO VIAJAMOS ============ -->
+    <section class="how" id="como">
+      <div class="section-head section-head--center">
+        <p class="eyebrow">04 — Cómo viajamos</p>
+        <h2 class="h2 reveal-words">Vos disfrutás, <em>nosotros organizamos.</em></h2>
+      </div>
+
+      <div class="features">
+        <article class="feature" data-tilt>
+          <div class="feature__icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" /><circle cx="17" cy="9" r="2.4" /><path d="M3 20c.8-3.6 3.2-5.5 6-5.5s5.2 1.9 6 5.5M15 15c2.6 0 4.6 1.5 5.4 4.4" /></svg></div>
+          <h3>Grupos acompañados</h3>
+          <p>Viajás con un coordinador presente en todo momento: nada de quedarte solo resolviendo imprevistos.</p>
+        </article>
+        <article class="feature" data-tilt>
+          <div class="feature__icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M8 14h3" /></svg></div>
+          <h3>Todo organizado</h3>
+          <p>Traslados, alojamiento, excursiones y horarios. Vos solo preparás la valija.</p>
+        </article>
+        <article class="feature" data-tilt>
+          <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 16.5 12 21 12 21z" /></svg></div>
+          <h3>Trato personal</h3>
+          <p>Hablás directo con Gustavo, sin call centers. Cada consulta se responde con nombre y apellido.</p>
+        </article>
+        <article class="feature" data-tilt>
+          <div class="feature__icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg></div>
+          <h3>Viajá tranquilo</h3>
+          <p>Itinerarios probados y asistencia antes, durante y después del viaje.</p>
+        </article>
+      </div>
+
+      <div class="steps">
+        <svg class="steps__path" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+          <path class="js-steps-path" d="M0 60 C 150 0, 250 120, 400 60 S 650 0, 750 60 S 900 120, 1000 60" />
+        </svg>
+        <div class="step"><span class="step__n">1</span><h4>Elegí</h4><p>Mirá el catálogo y encontrá el viaje que te gusta.</p></div>
+        <div class="step"><span class="step__n">2</span><h4>Consultá</h4><p>Escribinos por WhatsApp: fechas, cupos y precios.</p></div>
+        <div class="step"><span class="step__n">3</span><h4>Reservá</h4><p>Asegurá tu lugar con una seña y listo.</p></div>
+        <div class="step"><span class="step__n">4</span><h4>Viajá</h4><p>Preparate para disfrutar. Del resto nos ocupamos.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACTO ============ -->
+    <section class="contact" id="contacto">
+      <div class="contact__blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="contact__inner">
+        <p class="eyebrow">05 — Contacto</p>
+        <h2 class="contact__title reveal-words">¿Armamos tu <em>próximo viaje?</em></h2>
+        <p class="lead reveal">Escribile a <strong>Gustavo Corsini</strong> por WhatsApp y recibí toda la info: fechas de salida, cupos, formas de pago y lo que necesites saber.</p>
+        <a href="#" class="btn btn--wa btn--xl js-wa" target="_blank" rel="noopener" data-magnetic>
+          <svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg>
+          <span>WhatsApp <b class="js-wa-num"></b></span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__brand">GUSCORSI <span>viajes</span></div>
+    <p>Gustavo Corsini · Organización de viajes</p>
+    <p class="footer__small">© <span class="js-year"></span> Guscorsi Viajes. Los destinos, fechas y servicios están sujetos a disponibilidad.</p>
+  </footer>
+
+  <!-- ============ WHATSAPP FLOTANTE ============ -->
+  <a href="#" class="wa-float js-wa" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+    <svg viewBox="0 0 24 24"><use href="#i-wa" /></svg>
+    <span class="wa-float__tip">¿Consultas? ¡Escribime!</span>
+  </a>
+
+  <!-- ============ MODAL DESTINO ============ -->
+  <div class="modal" id="modal" data-lenis-prevent aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel">
+      <button class="modal__close" data-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <div class="modal__art js-modal-art"></div>
+      <div class="modal__body">
+        <p class="eyebrow js-modal-lugar"></p>
+        <h3 class="modal__title" id="modalTitle"></h3>
+        <div class="modal__meta js-modal-meta"></div>
+        <p class="modal__resumen js-modal-resumen"></p>
+        <div class="modal__cols">
+          <div>
+            <h4>Incluye</h4>
+            <ul class="check-list js-modal-incluye"></ul>
+          </div>
+          <div>
+            <h4>Momentos del viaje</h4>
+            <ol class="timeline js-modal-itin"></ol>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <div class="modal__price"><small>Precio</small><strong class="js-modal-precio"></strong></div>
+          <a href="#" class="btn btn--wa js-modal-wa" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><use href="#i-wa" /></svg><span>Consultar este viaje</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Iconos -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-wa" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24.01 4.54-3.69 8.24-8.23 8.24zm4.52-6.17c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.07-.1-.23-.16-.48-.28z" />
+    </symbol>
+  </svg>
+
+  <!-- Librerías (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+
+  <!-- Proyecto -->
+  <script src="js/data.js"></script>
+  <script src="js/landmask.js"></script>
+  <script src="js/posters.js"></script>
+  <script src="js/globe.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
